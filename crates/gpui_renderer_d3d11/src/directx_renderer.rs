@@ -1175,7 +1175,9 @@ impl DirectXRenderPipelines {
 impl DirectComposition {
     fn new(dxgi_device: &IDXGIDevice, hwnd: HWND) -> Result<Self> {
         let comp_device = get_comp_device(dxgi_device)?;
-        let comp_target = unsafe { comp_device.CreateTargetForHwnd(hwnd, false) }?;
+        // Topmost: the window's lower slot is left to a composition target of the
+        // application's own (a video surface composed under GPUI's content).
+        let comp_target = unsafe { comp_device.CreateTargetForHwnd(hwnd, true) }?;
         let comp_visual = unsafe { comp_device.CreateVisual() }?;
 
         Ok(Self {
